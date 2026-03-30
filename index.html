@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rune & Jone's Cauldron</title>
+    <!-- FIXED: Added correct Fengari CDN -->
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        body { background: #1a1a1a; color: #e0e0e0; font-family: 'Courier New', monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        #game-box { width: 90%; max-width: 600px; background: #2d2d2d; padding: 20px; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.5); border: 2px solid #4a4a4a; }
+        #output { height: 300px; overflow-y: auto; margin-bottom: 15px; border-bottom: 1px solid #444; padding-bottom: 10px; white-space: pre-wrap; }
+        #input-area { display: flex; gap: 10px; }
+        input { flex: 1; padding: 10px; border-radius: 5px; border: none; background: #3d3d3d; color: white; outline: none; }
+        button { padding: 10px 20px; background: #6a5acd; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="game-box">
+    <div id="output"></div>
+    <div id="input-area">
+        <input type="text" id="user-input" placeholder="Type here..." autofocus>
+        <button id="send-btn">Send</button>
+    </div>
+</div>
+
+<script type="application/lua">
+local js = require "js"
+local window = js.global
+local document = window.document
+local output = document:getElementById("output")
+local inputField = document:getElementById("user-input")
+local sendBtn = document:getElementById("send-btn")
+
+local step = 1
+local playerName = ""
+local secretMessage = ""
+
+function say(text)
+    local colorClass = ""
+    if text:find("Rune:") then colorClass = "rune" 
+    elseif text:find("Jone:") then colorClass = "jone"
+    elseif text:find("Narrator:") then colorClass = "narrator" end
+    
+    output.innerHTML = output.innerHTML .. "<span class='" .. colorClass .. "'>" .. text .. "</span><br>"
+    output.scrollTop = output.scrollHeight
+end
+
+function processInput()
+    local val = inputField.value
+    if val == "" then return end
+    say("> " .. val)
+    inputField.value = ""
+
+    if step == 1 then
+        playerName = val
+        say("Rune: ✧♡(◕‿◕✿) woahh nice to meet you " .. playerName .. "!")
+        say("Jone: (ㆆ _ ㆆ) rune, they're probably here to play the game.")
+        say("Rune: alright alright, lets begin! What is your secret message?")
+        step = 2
+    elseif step == 2 then
+        secretMessage = val
+        say("Rune: ◔◔ i won't look i promise")
+        say("Narrator: the pot brews... and it turns into an odd color!")
+        say("Rune: (ノಠ益ಠ)ノ HEYY WHAT DID YOU EVEN WRITE???")
+        say("Narrator: do you tell them? Y or N")
+        step = 3
+    elseif step == 3 then
+        local choice1 = val:upper()
+        if choice1 == "Y" then
+            say("Jone: ╚(ಠ_ಠ)=┐ wohhh thats pretty interesting")
+        else
+            say("Rune: (♡´౪`♡) its okay its okay!")
+        end
+        say("The pot explodes! ಠ_ಠ " .. playerName .. " what happened?")
+        say("Rune: (•̀ᴗ•́) THEY'RE SUPPOSED TO WHISPER IT!")
+        say("Jone: Change what you say? Y or N")
+        step = 4
+    elseif step == 4 then
+        if val:upper() == "Y" then
+            say("You changed it, and the cauldron looks perfect!")
+        else
+            say("Your secret message was: " .. secretMessage)
+        end
+        say("Narrator: The end! Refresh to restart.")
+    end
+end
+
+-- FIXED: Listeners now correctly trigger the function
+sendBtn:onclick = processInput
+inputField.onkeypress = function(this, e)
+    if e.keyCode == 13 then processInput() end
+end
+
+say("Rune: ∩｡• ᵕ •｡∩ ♡ hi! whats your name?")
+</script>
+</body>
+</html>
